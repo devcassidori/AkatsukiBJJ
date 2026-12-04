@@ -15,7 +15,7 @@ const EYE_R = 1.6;
 
 /* ---------------- Sharingan (shader procedural) ---------------- */
 const eyeMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSpin: { value: 0 }, uPulse: { value: 0 }, uBloodA: { value: 0 }, uMorph: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uSpin: { value: 0 }, uPulse: { value: 0 }, uBloodA: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 1 }, uMix: { value: 0 } },
   vertexShader: `
     varying vec3 vPos; varying vec3 vN; varying vec3 vView;
     void main(){
@@ -24,7 +24,7 @@ const eyeMat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix*mv;
     }`,
   fragmentShader: `
-    uniform float uTime, uSpin, uPulse, uBloodA, uMorph;
+    uniform float uTime, uSpin, uPulse, uBloodA, uFrom, uTo, uMix;
     varying vec3 vPos; varying vec3 vN; varying vec3 vView;
     #define PI 3.14159265
     // distância angular com sinal em [-PI, PI]
@@ -42,6 +42,60 @@ const eyeMat = new THREE.ShaderMaterial({
       tail = max(tail, max(-d, d - .62));     // cauda curta atrás do giro horário
       return min(head, tail);
     }
+    // lâminas em espiral (Itachi / Shisui)
+    float blades(float n, float phi, float r, float rot, float curve, float wa, float wb, float rmax, float aa){
+      float ms = 0.;
+      for (int i=0;i<4;i++){
+        if (float(i) >= n) break;
+        float d = adiff(phi, rot + float(i)*6.2832/n + r*curve);
+        float w = (d > 0. ? wa : wb) * pow(max(0., 1. - r/rmax), .85);
+        ms = max(ms, 1. - smoothstep(w - aa, w + aa, abs(d)));
+      }
+      return ms;
+    }
+    // máscara preta de cada olho: 0 Sharingan · 1 Itachi · 2 Obito/Kakashi · 3 Sasuke · 4 Shisui
+    float design(float id, float r, float phi, vec2 q, float rot){
+      float aa = .014 / max(r, .05);
+      float m = 0.;
+      if (id < .5) {                                   // Sharingan: anel + 3 tomoe + pupila
+        float tm = 1e3;
+        for (int i=0;i<3;i++) tm = min(tm, tomoe(q, rot + float(i)*2.0944));
+        m = 1. - smoothstep(-.004, .006, tm);
+        m = max(m, (1. - smoothstep(.006, .016, abs(r - .50))) * .75);
+        m = max(m, 1. - smoothstep(.12, .135, r * (1. - uPulse*.25)));
+      } else if (id < 1.5) {                           // Itachi: cata-vento de 3 lâminas
+        m = blades(3., phi, r, rot, 2.4, .78, .34, .9, aa) * (1. - smoothstep(.88, .9, r));
+        m = max(m, 1. - smoothstep(.235, .25, r));
+        m = max(m, 1. - smoothstep(.016, .028, abs(r - .885)));
+        m *= smoothstep(.055, .07, r);                 // ponto vermelho no centro
+      } else if (id < 2.5) {                           // Obito/Kakashi: anel grosso + 3 foices
+        float k = clamp((r - .36) / .5, 0., 1.);
+        float hk = 0.;
+        for (int i=0;i<3;i++){
+          float d = adiff(phi, rot + float(i)*2.0944 - k*1.9);
+          float w = .42 * pow(1. - k, 1.4) + .02;
+          hk = max(hk, 1. - smoothstep(w - aa, w + aa, abs(d)));
+        }
+        m = hk * step(.36, r) * (1. - smoothstep(.84, .86, r));
+        m = max(m, 1. - smoothstep(.05, .065, abs(r - .38)));   // anel grosso
+        m = max(m, 1. - smoothstep(.13, .145, r));              // pupila
+      } else if (id < 3.5) {                           // Sasuke: estrela de 6 pontas + disco vermelho
+        float st = 0.;
+        for (int i=0;i<3;i++){
+          float a = rot + float(i)*1.0472;
+          vec2 e = vec2(cos(a)*q.x + sin(a)*q.y, -sin(a)*q.x + cos(a)*q.y);
+          float f = length(e / vec2(.9, .16));
+          st = max(st, 1. - smoothstep(.97, 1.03, f));
+        }
+        m = st * smoothstep(.33, .345, r);
+        m = max(m, 1. - smoothstep(.018, .03, abs(r - .335)));  // contorno do disco
+        m = max(m, 1. - smoothstep(.12, .135, r));              // pupila
+      } else {                                         // Shisui: shuriken de 4 lâminas
+        m = blades(4., phi, r, rot, -1.7, .5, .2, .93, aa);
+        m = max(m, 1. - smoothstep(.2, .215, r));
+      }
+      return m;
+    }
     void main(){
       vec3 p = normalize(vPos);
       float ang = acos(clamp(p.z, -1., 1.));
@@ -56,37 +110,16 @@ const eyeMat = new THREE.ShaderMaterial({
       red += vec3(.35,.05,.0) * (1. - smoothstep(.15,.45,r)) * .4;
       vec3 col = red;
 
-      // anel fino onde correm os tomoe
-      float m = smoothstep(0., 1., uMorph);          // 0 = Sharingan, 1 = Mangekyō
-      float ring = 1. - smoothstep(.006, .016, abs(r - .50));
-      col = mix(col, vec3(.08,0.,.01), ring*.75*(1. - m));
-
-      // três tomoe girando
+      // desenho atual: o antigo recolhe para o centro, o novo cresce para fora
       float rot = uSpin;
-      float tm = 1e3;
-      for (int i=0;i<3;i++) tm = min(tm, tomoe(q, rot + float(i)*2.0944));
-      float tomoeMask = 1. - smoothstep(-.004, .006, tm);
-
-      // Mangekyō de Itachi: cata-vento de 3 lâminas curvas presas a um disco central
-      float aa = .014 / max(r, .05);
-      float ms = 0.;
-      for (int i=0;i<3;i++){
-        float d = adiff(phi, rot + float(i)*2.0944 + r*2.4);     // lâmina curva em espiral
-        float w = (d > 0. ? .78 : .34) * pow(max(0., 1. - r/.9), .85);
-        ms = max(ms, 1. - smoothstep(w - aa, w + aa, abs(d)));
-      }
-      ms *= 1. - smoothstep(.88, .9, r);
-      ms = max(ms, 1. - smoothstep(.235, .25, r));                // disco central
-      ms = max(ms, 1. - smoothstep(.016, .028, abs(r - .885)));   // anel externo
-      // transição: tomoe somem enquanto as lâminas crescem do centro para fora
-      float grow = smoothstep(r - .15, r + .05, m * 1.15);
-      float black = max(tomoeMask * (1. - smoothstep(.2, .7, m)), ms * grow);
+      float t = smoothstep(0., 1., uMix);
+      float kOut = clamp(1. - 2.*t, 0., 1.), kIn = clamp(2.*t - 1., 0., 1.);
+      float black = max(design(uFrom, r, phi, q, rot) * smoothstep(r - .15, r + .05, kOut * 1.15),
+                        design(uTo,   r, phi, q, rot) * smoothstep(r - .15, r + .05, kIn  * 1.15));
+      // pupila mínima durante a troca, para o olho nunca ficar vazio
+      black = max(black, (1. - smoothstep(.09, .105, r)) * (1. - max(kOut, kIn)));
       col = mix(col, vec3(.02,0.,.01), black);
 
-      // pupila e borda escura da íris (limbo)
-      float pupil = 1. - smoothstep(.12, .135, r * (1. - uPulse*.25));
-      col = mix(col, vec3(.01,0.,.0), pupil);
-      col = mix(col, vec3(.85,.04,.08), (1. - smoothstep(.055, .07, r)) * m);   // ponto vermelho no centro
       float limb = smoothstep(.88, 1.0, r);
       col = mix(col, vec3(.06,0.,.01), limb);
 
@@ -166,16 +199,20 @@ const dust = new THREE.Points(pg, dustMat);
 dust.rotation.x = .35; scene.add(dust);
 
 /* ---------------- Interação ---------------- */
+// celular/tablet (sem mouse): o olho fica parado e alterna sozinho entre os Mangekyō
+// (largura de celular/tablet OU sem mouse; reavaliado ao girar/redimensionar)
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+let STILL = true;
+const updateStill = () => { STILL = innerWidth <= 900 || !finePointer.matches; if (STILL) { tx = 0; ty = 0; } };
+const CYC_HOLD = 3.2, CYC_FADE = 1.1;
+let cycFrom = 4, cycTo = 0, cycT = CYC_FADE;
 let tx = 0, ty = 0;
+updateStill(); addEventListener('resize', updateStill); finePointer.addEventListener?.('change', updateStill);
 addEventListener('pointermove', e => {
+  if (STILL) return;
   const r = canvas.getBoundingClientRect();
   tx = ((e.clientX - (r.left + r.width / 2)) / innerWidth) * 1.6;
   ty = ((e.clientY - (r.top + r.height / 2)) / innerHeight) * 1.4;
-}, { passive: true });
-addEventListener('deviceorientation', e => {
-  if (e.gamma == null) return;
-  tx = THREE.MathUtils.clamp(e.gamma / 45, -1, 1) * .6;
-  ty = THREE.MathUtils.clamp((e.beta - 45) / 45, -1, 1) * .5;
 }, { passive: true });
 
 let pulse = 0;
@@ -212,17 +249,26 @@ renderer.setAnimationLoop(() => {
   eyeMat.uniforms.uBloodA.value = bloodA;
   // Amaterasu ativo: o Sharingan desperta o Mangekyō (volta ao normal quando o fogo apaga)
   morph = on ? Math.min(1, morph + dt * 1.6) : Math.max(0, morph - dt * 1.1);
-  eyeMat.uniforms.uMorph.value = morph;
+  if (STILL) {
+    // celular: olho parado, alternando sozinho entre os Mangekyō
+    cycT += dt;
+    if (cycT > CYC_HOLD) { cycT = 0; cycFrom = cycTo; cycTo = (cycTo + 1) % 5; }
+    eyeMat.uniforms.uFrom.value = cycFrom; eyeMat.uniforms.uTo.value = cycTo;
+    eyeMat.uniforms.uMix.value = Math.min(1, cycT / CYC_FADE);
+  } else {
+    // desktop: Sharingan -> Mangekyō de Itachi enquanto o Amaterasu queima
+    eyeMat.uniforms.uFrom.value = 0; eyeMat.uniforms.uTo.value = 1; eyeMat.uniforms.uMix.value = morph;
+  }
   pulse *= .95;
 
-  spin -= dt * (0.7 + active * 4 * (1 - morph * .75));   // gira rápido na transição, depois o Mangekyō gira firme
+  spin -= dt * (STILL ? .45 : 0.7 + active * 4 * (1 - morph * .75));   // gira rápido na transição, depois o Mangekyō gira firme
   eyeMat.uniforms.uTime.value = t;
   eyeMat.uniforms.uSpin.value = spin;
   eyeMat.uniforms.uPulse.value = pulse;
 
   eyeGroup.rotation.y += (tx - eyeGroup.rotation.y) * .06;
   eyeGroup.rotation.x += (ty - eyeGroup.rotation.x) * .06;
-  eyeGroup.position.y = Math.sin(t * 1.1) * .08;
+  eyeGroup.position.y = STILL ? 0 : Math.sin(t * 1.1) * .08;
   eyeGroup.scale.setScalar(1 + pulse * .12);
 
   tearGroup.position.copy(eyeGroup.position);

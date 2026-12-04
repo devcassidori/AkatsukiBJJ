@@ -930,8 +930,9 @@ document.querySelectorAll('.belt-card').forEach(c => {
     if (reduce || document.hidden || running) return scheduleSolo();
     const w = innerWidth, h = innerHeight, ltr = Math.random() < .5, dir = ltr ? 1 : -1;
     const sx = ltr ? -140 : w + 140, ex = ltr ? w + 140 : -140;
-    const sy = h * (.15 + Math.random() * .55), ey = sy + (Math.random() - .5) * h * .4;
-    const arc = (Math.random() - .5) * h * .3;
+    // cruzam bem no meio da tela, com leve ondulação
+    const sy = h * (.46 + Math.random() * .08), ey = h * (.46 + Math.random() * .08);
+    const arc = (Math.random() - .5) * h * .08;
     const base = (w < 700 ? .85 : 1.15) + Math.random() * .35;
     const dur = 5200 + Math.random() * 2800, t0 = performance.now();
     // formação em V solta: líder + duas atrás
@@ -1005,6 +1006,6 @@ document.querySelectorAll('.belt-card').forEach(c => {
 } }
 </script>
 <script src="js/amaterasu-cursor.js?v=25"></script>
-<script type="module" src="js/sharingan.js?v=27"></script>
+<script type="module" src="js/sharingan.js?v=31"></script>
 </body>
 </html>
