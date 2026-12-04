@@ -216,10 +216,8 @@ addEventListener('pointermove', e => {
 }, { passive: true });
 
 let pulse = 0;
-let touchBleedUntil = 0;
 canvas.addEventListener('pointerdown', e => {
   pulse = 1;
-  if (e.pointerType !== 'mouse') touchBleedUntil = performance.now() + 4500;   // no celular: toque faz sangrar
   window.crowBurst && window.crowBurst(null, 30);
 });
 
@@ -241,7 +239,8 @@ renderer.setAnimationLoop(() => {
   if (!visible || document.hidden) return;
   const t = clock.getElapsedTime(), dt = Math.min(.1, t - last); last = t;
   // cursor em chamas dentro da área do olho -> tomoe aceleram
-  const on = wrap.classList.contains('burning') || performance.now() < touchBleedUntil;
+  // sangue e veias só no desktop, com o Amaterasu do cursor (no celular o olho só alterna os Mangekyō)
+  const on = !STILL && wrap.classList.contains('burning');
   active += ((on ? 1 : 0) - active) * .06;
   // sangue escorre enquanto a kunai queima; some devagar quando sai
   // gotas pingam enquanto a kunai queima; as veias somem devagar quando sai

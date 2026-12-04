@@ -108,8 +108,10 @@
 
   const check = () => {
     const r = zone.getBoundingClientRect();
-    setInside(px >= r.left && px <= r.right && py >= r.top && py <= r.bottom);
+    // em telas de celular/tablet (até 900 px) o fogo fica desligado
+    setInside(innerWidth > 900 && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom);
   };
+  addEventListener('resize', check);
   function setInside(v) {
     if (v === inside) return;
     inside = v;
