@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Akatsuki BJJ</title>
+<meta name="description" content="Akatsuki BJJ — academia de Jiu-Jitsu Brasileiro. Treine como uma organização lendária." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+JP:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="assets/cloud.svg" type="image/svg+xml" />
+<style>
+:root{
+  --red:#c1121f; --red-2:#ff2a3d; --blood:#7a0a12; --ink:#07060a; --ink-2:#100d14;
+  --purple:#8b5cf6; --lav:#c4b5fd; --blue:#2b59ff; --gold:#e8b931; --white:#f3eee8;
+  --muted:#9c94a3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--ink);color:var(--white);font-family:'Rajdhani',system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+
+/* ---------- noise + vignette ---------- */
+body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:89;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+
+/* ---------- cursor (kunai) ---------- */
+body{cursor:url(assets/kunai.svg) 2 2,auto}
+a,button,select,label,.belt-card,.jutsu,.spot,.slot,#sharingan,[role=button]{cursor:url(assets/kunai-hover.svg) 2 2,pointer}
+input,textarea{cursor:text}
+.eye-wrap.burning,.eye-wrap.burning *{cursor:url(assets/kunai-hover.svg) 2 2,auto}
+#cursorFire{position:fixed;inset:0;width:100%;height:100%;z-index:250;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:300;background:var(--ink);display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#loader.done{opacity:0;visibility:hidden}
+.loader-inner{display:flex;flex-direction:column;align-items:center;gap:26px}
+.loader-eye{width:150px;height:150px;border-radius:50%;position:relative;
+  background:radial-gradient(circle,#050000 0 13%,#e01020 14% 47%,#2a0004 48% 50%,#c10d1c 51% 86%,#1a0003 90%);
+  box-shadow:0 0 60px rgba(255,30,50,.55),inset 0 0 30px rgba(0,0,0,.6);animation:eyeOpen 1.6s cubic-bezier(.7,0,.2,1) both}
+@keyframes eyeOpen{0%{clip-path:ellipse(50% 0% at 50% 50%)}60%{clip-path:ellipse(50% 8% at 50% 50%)}100%{clip-path:ellipse(50% 50% at 50% 50%)}}
+.loader-tomoe{position:absolute;inset:0;width:100%;height:100%;animation:spin 1.2s linear infinite}
+.loader-kanji{font-family:'Noto Serif JP',serif;font-size:56px;color:var(--red);text-shadow:0 0 24px rgba(193,18,31,.8);letter-spacing:.2em}
+.loader-bar{width:220px;height:2px;background:#222;overflow:hidden}
+.loader-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--purple));transition:width .2s}
+.loader-txt{font-size:12px;letter-spacing:.5em;color:var(--muted);text-transform:uppercase}
+
+/* ---------- crow canvas & ambient ---------- */
+#crows{position:fixed;inset:0;z-index:150;pointer-events:none}
+#crowShade{position:fixed;inset:0;z-index:149;pointer-events:none;background:radial-gradient(circle at 50% 50%,#1a0004 0%,#000 70%);opacity:0}
+#ambient{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;transition:background .4s,padding .4s,backdrop-filter .4s}
+nav.scrolled{background:rgba(7,6,10,.72);backdrop-filter:blur(14px);padding:10px 4vw;border-bottom:1px solid rgba(193,18,31,.25)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:58px;filter:drop-shadow(0 0 10px rgba(193,18,31,.6));transition:transform .5s}
+.brand:hover svg{transform:rotate(-8deg) scale(1.1)}
+.brand b{font-family:'Bebas Neue';font-size:28px;letter-spacing:.12em;line-height:1}
+.brand small{display:block;font-size:10px;letter-spacing:.45em;color:var(--red-2)}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-links a:not(.btn){font-weight:600;letter-spacing:.2em;font-size:13px;text-transform:uppercase;position:relative;padding:6px 0;color:#d8d2dc}
+.nav-links a:not(.btn)::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.nav-links a:not(.btn):hover{color:#fff}
+.nav-links a:not(.btn):hover::after{transform:scaleX(1);transform-origin:left}
+.menu-extra{display:none}
+.nav-cta{border:1px solid var(--red);padding:10px 20px;font-weight:700;letter-spacing:.2em;font-size:12px;text-transform:uppercase;position:relative;overflow:hidden}
+.nav-cta::before{content:"";position:absolute;inset:0;background:var(--red);transform:translateY(101%);transition:transform .35s}
+.nav-cta:hover::before{transform:none}
+.nav-cta span{position:relative}
+/* botão hambúrguer -> X */
+.burger{display:none;position:relative;z-index:2;width:46px;height:46px;background:none;border:1px solid rgba(255,255,255,.14);color:#fff;-webkit-tap-highlight-color:transparent;transition:border-color .3s}
+.burger i{position:absolute;left:12px;right:12px;height:2px;background:currentColor;transition:top .35s cubic-bezier(.7,0,.2,1),transform .35s cubic-bezier(.7,0,.2,1) .1s,opacity .2s}
+.burger i:nth-child(1){top:15px}.burger i:nth-child(2){top:22px;right:18px}.burger i:nth-child(3){top:29px}
+nav.open .burger{border-color:var(--red)}
+nav.open .burger i:nth-child(1){top:22px;transform:rotate(45deg)}
+nav.open .burger i:nth-child(2){opacity:0}
+nav.open .burger i:nth-child(3){top:22px;transform:rotate(-45deg)}
+
+/* menu mobile em tela cheia */
+@media (max-width:900px){
+  .nav-cta{display:none}
+  .burger{display:block}
+  .brand{position:relative;z-index:2}
+  nav.open{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent}
+  .nav-links{position:fixed;inset:0;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1.6vh,16px);counter-reset:mn;
+    padding:96px 8vw calc(32px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+    background:radial-gradient(ellipse 80% 60% at 100% 0%,rgba(193,18,31,.38),transparent 60%),radial-gradient(ellipse 70% 50% at 0% 100%,rgba(122,10,18,.35),transparent 60%),#07060a;
+    visibility:hidden;clip-path:circle(0 at calc(100% - 5vw - 23px) 37px);
+    transition:clip-path .65s cubic-bezier(.7,0,.2,1),visibility 0s .65s}
+  nav.open .nav-links{visibility:visible;clip-path:circle(150% at calc(100% - 5vw - 23px) 37px);transition:clip-path .65s cubic-bezier(.7,0,.2,1),visibility 0s}
+  .nav-links::before{content:"暁";position:absolute;right:0;bottom:0;font-family:'Noto Serif JP';font-weight:900;font-size:clamp(200px,62vw,400px);line-height:.9;color:transparent;-webkit-text-stroke:1px rgba(193,18,31,.18);pointer-events:none}
+  .nav-links li{position:relative;opacity:0;transform:translateY(28px);transition:opacity .3s,transform .3s}
+  nav.open .nav-links li{opacity:1;transform:none;transition:opacity .5s calc(.25s + var(--i)*.06s),transform .6s cubic-bezier(.2,.8,.2,1) calc(.25s + var(--i)*.06s)}
+  .nav-links li:not(.menu-extra){border-bottom:1px solid rgba(255,255,255,.07)}
+  .nav-links a:not(.btn){display:flex;align-items:center;gap:18px;padding:clamp(8px,1.6vh,14px) 0;font-family:'Bebas Neue';font-weight:400;font-size:clamp(38px,10.5vw,64px);letter-spacing:.04em;line-height:1;color:var(--white)}
+  .nav-links a:not(.btn)::before{counter-increment:mn;content:"0" counter(mn);font-family:'Rajdhani';font-weight:700;font-size:13px;letter-spacing:.3em;color:var(--red-2);min-width:28px}
+  .nav-links a:not(.btn)::after{bottom:-1px}
+  .nav-links a:not(.btn):active{color:var(--red-2)}
+  .menu-extra{display:flex;flex-direction:column;gap:14px;margin-top:clamp(16px,4vh,36px)}
+  .menu-extra .btn{justify-content:center;width:100%}
+  .menu-extra small{font-size:12px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;text-align:center}
+  body.menu-open{overflow:hidden}
+  body.menu-open .progress-eye{opacity:0;pointer-events:none}
+  body.menu-open #origamiBirds{opacity:0}
+  .nav-links{overflow-x:hidden}
+}
+@media (max-width:900px) and (max-height:560px){
+  .nav-links{justify-content:flex-start;padding-top:80px}
+  .nav-links a:not(.btn){font-size:34px;padding:6px 0}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:110px 4vw 60px;overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-3;background:url(assets/akatsuki-team.webp) center/cover;opacity:.22;filter:saturate(1.3) blur(2px);transform:scale(1.08)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(ellipse 60% 80% at 0% 60%,rgba(193,18,31,.55),transparent 60%),
+  radial-gradient(ellipse 50% 70% at 100% 40%,rgba(43,89,255,.35),transparent 60%),
+  linear-gradient(180deg,rgba(7,6,10,.2),var(--ink) 96%)}
+.fog{position:absolute;inset:auto -20% -10% -20%;height:55%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 80%,rgba(255,255,255,.08),transparent 55%),radial-gradient(ellipse at 70% 90%,rgba(140,92,246,.14),transparent 55%);
+  filter:blur(30px);animation:fog 18s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translateX(8%)}}
+.hero-copy{position:relative;z-index:2}
+.tag{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.45em;text-transform:uppercase;color:var(--red-2);margin-bottom:22px}
+.tag::before{content:"";width:40px;height:1px;background:var(--red-2)}
+.glitch{font-family:'Bebas Neue';font-size:clamp(70px,11vw,170px);line-height:.85;letter-spacing:.02em;position:relative;display:inline-block}
+.glitch .r{color:var(--red);text-shadow:0 0 40px rgba(193,18,31,.6)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;white-space:pre-line}
+.glitch::before{color:#0ff;mix-blend-mode:screen;opacity:.0;animation:glitchA 4s infinite steps(1)}
+.glitch::after{color:#f0f;mix-blend-mode:screen;opacity:.0;animation:glitchB 4s infinite steps(1)}
+@keyframes glitchA{0%,92%,100%{opacity:0;transform:none;clip-path:none}93%{opacity:.7;transform:translate(-4px,2px);clip-path:inset(10% 0 60% 0)}95%{opacity:.7;transform:translate(3px,-2px);clip-path:inset(50% 0 20% 0)}97%{opacity:.6;transform:translate(-2px,0);clip-path:inset(30% 0 40% 0)}}
+@keyframes glitchB{0%,92%,100%{opacity:0;transform:none;clip-path:none}94%{opacity:.7;transform:translate(4px,-1px);clip-path:inset(70% 0 5% 0)}96%{opacity:.6;transform:translate(-3px,3px);clip-path:inset(5% 0 75% 0)}}
+.kanji-side{position:absolute;left:-1vw;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:'Noto Serif JP';font-weight:900;font-size:clamp(120px,22vw,320px);color:transparent;-webkit-text-stroke:1px rgba(193,18,31,.18);z-index:-1;user-select:none}
+.hero p.lead{max-width:520px;font-size:20px;line-height:1.5;color:#cfc8d6;margin:26px 0 38px}
+.hero p.lead em{color:var(--lav);font-style:normal}
+.btns{display:flex;gap:16px;flex-wrap:wrap}
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:18px 34px;font-weight:700;letter-spacing:.25em;font-size:13px;text-transform:uppercase;border:0;color:#fff;background:var(--red);clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%);transition:transform .3s, box-shadow .3s;overflow:hidden}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px -10px rgba(193,18,31,.8)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.25);clip-path:none}
+.btn.ghost:hover{border-color:var(--lav);box-shadow:0 0 30px -6px rgba(139,92,246,.7)}
+.hero-stats{display:flex;gap:40px;margin-top:54px}
+.hero-stats div b{font-family:'Bebas Neue';font-size:46px;display:block;line-height:1}
+.hero-stats div span{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.eye-wrap{position:relative;height:min(78vh,640px);z-index:1}
+#sharingan{position:absolute;inset:0;width:100%;height:100%}
+.eye-wrap::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,30,50,.5),transparent 65%);filter:blur(40px);transition:background .6s;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.7}}
+.eye-wrap.burning .eye-label{color:#ff4a6a;text-shadow:0 0 12px rgba(255,0,60,.6)}
+.eye-label{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.5em;color:#ff8a95;transition:color .4s;text-transform:uppercase;white-space:nowrap;opacity:.8}
+.scroll-hint{position:absolute;bottom:26px;left:4vw;display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase}
+.scroll-hint i{width:1px;height:50px;background:linear-gradient(var(--red),transparent);animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:100px}.eye-wrap{height:50vh;order:-1}.hero-stats{gap:24px}}
+
+/* ---------- marquee ---------- */
+.marquee{position:relative;z-index:2;background:var(--red);transform:rotate(-2deg) scale(1.05);padding:16px 0;overflow:hidden;box-shadow:0 0 60px rgba(193,18,31,.4)}
+.marquee.alt{background:#0d0b12;transform:rotate(1.5deg) scale(1.05);margin-top:-30px;border-block:1px solid rgba(193,18,31,.4)}
+.marquee-track{display:flex;gap:50px;width:max-content;animation:marq 28s linear infinite;font-family:'Bebas Neue';font-size:34px;letter-spacing:.1em;white-space:nowrap}
+.marquee.alt .marquee-track{animation-direction:reverse;color:transparent;-webkit-text-stroke:1px #e9e2ee}
+.marquee-track span{display:flex;align-items:center;gap:50px}
+.marquee-track svg{width:44px;flex:none}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{position:relative;z-index:2;padding:130px 6vw}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:70px;flex-wrap:wrap}
+.sec-num{font-family:'Noto Serif JP';font-size:16px;color:var(--red-2);letter-spacing:.3em;margin-bottom:12px}
+.sec-title{font-family:'Bebas Neue';font-size:clamp(52px,7vw,104px);line-height:.9}
+.sec-title .o{color:transparent;-webkit-text-stroke:1.5px var(--white)}
+.sec-desc{max-width:420px;color:#b8b0c0;font-size:18px;line-height:1.55}
+.reveal{opacity:0;transform:translateY(60px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.split .ch{display:inline-block;transform:translateY(110%) rotate(8deg);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.split.in .ch{transform:none;opacity:1}
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+
+/* ---------- about (spotlight image) ---------- */
+.about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:center}
+.spot{position:relative;aspect-ratio:16/9;border:1px solid rgba(193,18,31,.35);overflow:hidden;--x:50%;--y:50%}
+.spot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spot .gray{filter:grayscale(1) brightness(.35) contrast(1.2)}
+.spot .color{-webkit-mask-image:radial-gradient(circle 190px at var(--x) var(--y),#000 40%,transparent 100%);mask-image:radial-gradient(circle 190px at var(--x) var(--y),#000 40%,transparent 100%);filter:saturate(1.25)}
+.spot::after{content:"MOVA O CURSOR · REVELE A ORGANIZAÇÃO";position:absolute;bottom:14px;right:16px;font-size:10px;letter-spacing:.35em;color:var(--lav);opacity:.8}
+.spot-corners i{position:absolute;width:26px;height:26px;border:2px solid var(--red);z-index:3}
+.spot-corners i:nth-child(1){top:10px;left:10px;border-right:0;border-bottom:0}
+.spot-corners i:nth-child(2){top:10px;right:10px;border-left:0;border-bottom:0}
+.spot-corners i:nth-child(3){bottom:10px;left:10px;border-right:0;border-top:0}
+.spot-corners i:nth-child(4){bottom:10px;right:10px;border-left:0;border-top:0}
+.about-text h3{font-family:'Bebas Neue';font-size:44px;line-height:1;margin-bottom:22px}
+.about-text h3 span{color:var(--red)}
+.about-text p{color:#c3bccb;font-size:18px;line-height:1.6;margin-bottom:18px}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
+.pillars div{border-left:2px solid var(--red);padding:10px 16px;background:linear-gradient(90deg,rgba(193,18,31,.12),transparent)}
+.pillars b{font-family:'Bebas Neue';font-size:24px;letter-spacing:.06em;display:block}
+.pillars small{color:var(--muted);font-size:14px}
+@media (max-width:900px){.about-grid{grid-template-columns:1fr}}
+
+/* ---------- belts ---------- */
+.belts{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;perspective:1200px}
+.belt-card{position:relative;height:420px;background:linear-gradient(160deg,#16111c,#0a080d);border:1px solid rgba(255,255,255,.08);padding:28px 22px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transform-style:preserve-3d;transition:transform .15s ease-out,border-color .4s}
+.belt-card:hover{border-color:var(--c)}
+.belt-card .cloud-bg{position:absolute;top:24px;right:-30px;width:180px;opacity:.13;transition:opacity .5s,transform .8s}
+.belt-card:hover .cloud-bg{opacity:.5;transform:translateX(-20px) scale(1.1)}
+.belt-card .rank-k{position:absolute;top:22px;left:20px;font-family:'Noto Serif JP';font-size:60px;font-weight:900;color:var(--c);opacity:.9;text-shadow:0 0 30px var(--c);transform:translateZ(40px)}
+.belt-strip{height:22px;background:var(--c);margin-bottom:22px;position:relative;box-shadow:0 0 24px -4px var(--c);transform:translateZ(30px)}
+.belt-strip::after{content:"";position:absolute;right:16px;top:0;bottom:0;width:46px;background:#111}
+.belt-strip.black::after{background:var(--red)}
+.belt-card h4{font-family:'Bebas Neue';font-size:38px;letter-spacing:.05em;line-height:1;transform:translateZ(30px)}
+.belt-card .rank{font-size:12px;letter-spacing:.35em;color:var(--c);text-transform:uppercase;margin:6px 0 12px;filter:brightness(1.4)}
+.belt-card p{color:#aaa2b2;font-size:15px;line-height:1.45;transform:translateZ(20px)}
+.belt-card .glare{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.14),transparent 50%);opacity:0;transition:opacity .3s;pointer-events:none}
+.belt-card:hover .glare{opacity:1}
+@media (max-width:1100px){.belts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.belts{grid-template-columns:1fr}}
+
+/* ---------- jutsus (techniques) ---------- */
+.jutsus{display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.1)}
+.jutsu{position:relative;display:grid;grid-template-columns:80px 1fr 1.2fr 160px;align-items:center;gap:30px;padding:30px 10px;border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden;transition:padding .4s}
+.jutsu::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--red),var(--blood));transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:-1}
+.jutsu:hover::before{transform:scaleY(1)}
+.jutsu:hover{padding-left:30px}
+.jutsu .n{font-family:'Noto Serif JP';font-size:30px;color:var(--red-2);transition:color .4s}
+.jutsu:hover .n{color:#fff}
+.jutsu h5{font-family:'Bebas Neue';font-size:clamp(34px,4vw,56px);line-height:1}
+.jutsu .jp{font-size:13px;letter-spacing:.3em;color:var(--lav);text-transform:uppercase}
+.jutsu p{color:#c1b9c8;font-size:16px;line-height:1.5}
+.jutsu:hover p,.jutsu:hover .jp{color:#fff}
+.jutsu .lvl{display:flex;gap:6px;justify-content:flex-end}
+.jutsu .lvl i{width:22px;height:22px;opacity:.25;background:url(assets/cloud.svg) center/contain no-repeat}
+.jutsu .lvl i.on{opacity:1}
+@media (max-width:900px){.jutsu{grid-template-columns:50px 1fr}.jutsu p,.jutsu .lvl{grid-column:2}.jutsu .lvl{justify-content:flex-start}}
+
+/* ---------- schedule ---------- */
+.sched{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.day{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);padding:20px 14px}
+.day h6{font-family:'Bebas Neue';font-size:26px;letter-spacing:.1em;margin-bottom:14px;color:var(--red-2)}
+.slot{padding:12px;margin-bottom:8px;background:#120e17;border-left:3px solid var(--c,var(--red));transition:transform .3s,background .3s}
+.slot:hover{transform:translateX(6px);background:#1c1424}
+.slot b{display:block;font-size:17px}
+.slot span{font-size:13px;color:var(--muted);letter-spacing:.08em}
+@media (max-width:1000px){.sched{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.sched{grid-template-columns:1fr 1fr}}
+
+/* ---------- plans ---------- */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+.plan{position:relative;padding:44px 34px;background:linear-gradient(170deg,#15101b,#09070c);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;transition:transform .5s,border-color .5s}
+.plan:hover{transform:translateY(-10px);border-color:rgba(193,18,31,.6)}
+.plan.feat{border-color:var(--red);background:linear-gradient(170deg,#2a0810,#0b070c 70%);box-shadow:0 30px 80px -30px rgba(193,18,31,.7)}
+.plan.feat::before{content:"MAIS ESCOLHIDO";position:absolute;top:-13px;left:34px;background:var(--red);font-size:11px;font-weight:700;letter-spacing:.3em;padding:5px 12px}
+.plan .pk{font-family:'Noto Serif JP';font-size:14px;color:var(--lav);letter-spacing:.3em}
+.plan h4{font-family:'Bebas Neue';font-size:46px;margin:6px 0 18px}
+.plan .price{font-family:'Bebas Neue';font-size:72px;line-height:1}
+.plan .price small{font-size:22px;color:var(--muted)}
+.plan ul{list-style:none;margin:28px 0 36px;flex:1}
+.plan li{padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08);color:#cbc4d2;display:flex;gap:12px;align-items:center}
+.plan li::before{content:"";width:8px;height:8px;background:var(--red);transform:rotate(45deg);flex:none}
+.plan .btn{justify-content:center}
+@media (max-width:900px){.plans{grid-template-columns:1fr}}
+
+/* ---------- join ---------- */
+.join{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;overflow:hidden}
+.moon{position:absolute;right:-8vw;top:8%;width:46vw;max-width:640px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ff4655,#a00d19 45%,#3b0207 75%);opacity:.35;filter:blur(2px);z-index:-1;box-shadow:0 0 140px rgba(193,18,31,.5)}
+.join h2{font-family:'Bebas Neue';font-size:clamp(60px,8vw,120px);line-height:.88}
+.join h2 span{color:var(--red)}
+.join p{color:#c3bccb;font-size:19px;line-height:1.55;margin-top:22px;max-width:480px}
+.contact-list{margin-top:34px;display:grid;gap:12px}
+.contact-list div{display:flex;gap:14px;align-items:center;font-size:17px}
+.contact-list i{font-style:normal;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(193,18,31,.5);color:var(--red-2);font-family:'Noto Serif JP'}
+form{background:rgba(12,9,15,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);padding:44px;position:relative}
+form h3{font-family:'Bebas Neue';font-size:34px;letter-spacing:.06em;margin-bottom:24px}
+.field{position:relative;margin-bottom:22px}
+.field input,.field select{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.2);padding:16px 0 10px;color:#fff;font-size:17px;outline:none;transition:border-color .3s}
+.field select option{background:#111}
+.field label{position:absolute;left:0;top:16px;color:var(--muted);font-size:15px;letter-spacing:.1em;transition:all .3s;pointer-events:none}
+.field input:focus,.field select:focus{border-color:var(--red)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label,.field select+label{top:-6px;font-size:11px;letter-spacing:.3em;color:var(--red-2);text-transform:uppercase}
+.form-ok{display:none;text-align:center;padding:40px 0}
+.form-ok b{font-family:'Bebas Neue';font-size:42px;display:block;color:var(--red-2)}
+form.sent .form-body{display:none}
+form.sent .form-ok{display:block}
+@media (max-width:900px){.join{grid-template-columns:1fr}form{padding:30px}}
+
+/* ---------- footer ---------- */
+footer{position:relative;z-index:2;border-top:1px solid rgba(193,18,31,.3);padding:60px 6vw 34px;background:#050407}
+.foot-top{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+.foot-big{font-family:'Bebas Neue';font-size:clamp(60px,12vw,190px);line-height:.8;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.18);margin:40px 0;text-align:center;transition:color .6s}
+.foot-big:hover{color:var(--red);-webkit-text-stroke-color:var(--red)}
+.foot-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);letter-spacing:.06em}
+.foot-bot a{color:var(--red-2)}
+.foot-bot a:hover{text-decoration:underline}
+.socials{display:flex;gap:12px}
+.socials a{width:44px;height:44px;border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:13px;font-weight:700;transition:all .3s}
+.socials a:hover{background:var(--red);border-color:var(--red);transform:rotate(-8deg)}
+
+/* ---------- side progress rinnegan ---------- */
+.progress-eye{position:fixed;right:22px;bottom:22px;z-index:120;width:58px;height:58px;border-radius:50%;border:0;background:none}
+.progress-eye svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,30,50,.65))}
+.progress-eye .mk-spin{transform-origin:30px 30px;animation:spin 7s linear infinite}
+.progress-eye .mk{transform-origin:30px 30px;opacity:0;transform:scale(.5) rotate(-120deg);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.progress-eye .mk.on{opacity:1;transform:none}
+.progress-eye:hover .mk-spin{animation-duration:1.4s}
+.progress-eye .ring{transition:stroke-dashoffset .15s}
+/* foco visível para quem navega por teclado */
+:focus-visible{outline:2px solid var(--red-2);outline-offset:3px}
+.btn:focus-visible{outline-offset:4px}
+@media (max-width:1100px) and (min-width:901px){.nav-links{gap:20px}.nav-links a:not(.btn){letter-spacing:.14em;font-size:12px}.nav-cta{padding:10px 14px;letter-spacing:.14em}}
+/* ================= RESPONSIVO ================= */
+html{overflow-x:clip}
+img,svg,canvas{max-width:100%}
+.hero{min-height:100vh;min-height:100svh}
+section>*{max-width:1500px;margin-inline:auto}
+section>.moon{max-width:640px;margin:0}
+.hero>.hero-copy,.hero>.eye-wrap{max-width:none;margin:0}
+@media (min-width:1800px){html{font-size:18px}.hero p.lead{font-size:22px}}
+@media (max-width:1100px){
+  .hero{gap:20px}
+  .glitch{font-size:clamp(64px,12vw,140px)}
+}
+@media (max-width:900px){
+  nav{padding:14px 5vw}
+  nav.scrolled{padding:10px 5vw}
+  section{padding:90px 5vw}
+  .hero{padding:90px 5vw 70px;text-align:left;gap:0}
+  .eye-wrap{height:min(52svh,440px);margin:0 -5vw}
+  .eye-label{bottom:2%}
+  .hero p.lead{font-size:18px;margin:20px 0 28px}
+  .hero-stats{margin-top:38px;flex-wrap:wrap}
+  .kanji-side{opacity:.6}
+  .scroll-hint{display:none}
+  .sec-head{margin-bottom:46px}
+  .about-grid{gap:36px}
+  .join{gap:44px}
+  .moon{width:80vw;right:-30vw;top:4%}
+  .spot{aspect-ratio:4/3}
+  .spot img{object-position:center}
+  .spot .color{-webkit-mask-image:radial-gradient(circle 120px at var(--x) var(--y),#000 40%,transparent 100%);mask-image:radial-gradient(circle 120px at var(--x) var(--y),#000 40%,transparent 100%)}
+  .spot::after{content:"TOQUE · REVELE A ORGANIZAÇÃO";font-size:9px;right:12px;bottom:10px}
+}
+@media (max-width:600px){
+  .brand svg{width:46px}
+  .brand b{font-size:23px}
+  .brand small{font-size:8px;letter-spacing:.3em}
+  .glitch{font-size:clamp(58px,20vw,96px)}
+  .tag{font-size:10px;letter-spacing:.3em}
+  .tag::before{width:24px}
+  .btns{flex-direction:column}
+  .btn{justify-content:center;width:100%;padding:16px 20px}
+  .hero-stats{gap:18px 28px}
+  .hero-stats div b{font-size:38px}
+  .hero-stats div span{font-size:10px;letter-spacing:.2em}
+  .marquee-track{font-size:24px;gap:30px}
+  .marquee-track span{gap:30px}
+  .marquee-track svg{width:32px}
+  .sec-title{font-size:clamp(44px,13vw,64px)}
+  .sec-desc{font-size:16px}
+  .about-text h3{font-size:36px}
+  .about-text p{font-size:16px}
+  .pillars{grid-template-columns:1fr}
+  .belt-card{height:auto;min-height:300px}
+  .belt-card .rank-k{font-size:48px}
+  .jutsu{gap:6px 16px;padding:22px 4px}
+  .jutsu:hover{padding-left:12px}
+  .jutsu .n{font-size:24px;grid-row:span 3}
+  .day{padding:16px 10px}
+  .day h6{font-size:22px}
+  .slot{padding:10px 8px}
+  .slot b{font-size:15px}
+  .slot span{font-size:12px}
+  .plan{padding:38px 24px}
+  .plan .price{font-size:58px}
+  .join h2{font-size:clamp(52px,16vw,80px)}
+  .join p{font-size:17px}
+  .contact-list div{font-size:15px}
+  form{padding:28px 20px}
+  form h3{font-size:28px}
+  .foot-top{flex-direction:column;align-items:flex-start}
+  .foot-bot{flex-direction:column;text-align:left}
+  .progress-eye{width:46px;height:46px;right:14px;bottom:14px}
+  .eye-label{font-size:9px;letter-spacing:.28em;white-space:normal;width:90%;text-align:center;line-height:1.7}
+  .foot-bot a{display:inline-block;padding:10px 0;margin:-10px 0}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .sched{gap:8px}
+  .hero-stats div b{font-size:32px}
+  .brand small{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hero{grid-template-columns:1.2fr 1fr;padding-top:80px}
+  .eye-wrap{height:80svh;order:0;margin:0}
+  .glitch{font-size:clamp(48px,9vw,90px)}
+  .hero-stats{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Reusable cloud symbol -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cloud" viewBox="0 0 410 270">
+      <path d="M250.5 2.0C257.5 1.1 267.4 1.3 273.0 1.6C278.6 1.9 279.7 2.4 284.0 3.8C288.3 5.2 294.8 7.7 299.0 9.8C303.2 11.9 306.1 14.2 309.0 16.6C311.9 18.9 314.1 21.3 316.4 24.0C318.7 26.7 320.6 29.2 322.7 33.0C324.8 36.8 324.8 44.2 329.0 46.8C333.2 49.4 341.7 47.2 348.0 48.6C354.3 50.0 361.8 52.8 367.0 55.3C372.2 57.7 375.6 60.7 379.0 63.5C382.4 66.3 384.7 68.8 387.4 72.0C390.1 75.2 392.9 79.2 395.2 83.0C397.5 86.8 399.3 90.2 401.2 95.0C403.0 99.8 405.2 107.2 406.4 112.0C407.6 116.8 408.2 118.2 408.5 124.0C408.8 129.8 409.6 138.7 408.4 147.0C407.2 155.3 404.0 166.8 401.3 174.0C398.5 181.2 395.3 185.8 392.0 190.3C388.7 194.8 385.1 197.9 381.5 201.0C377.8 204.1 374.2 206.4 370.0 208.7C365.8 211.1 360.5 213.5 356.0 215.2C351.5 216.8 348.0 217.9 343.0 218.4C338.0 218.9 330.0 215.4 326.0 218.4C322.0 221.3 321.2 231.5 318.7 236.0C316.2 240.5 314.0 242.6 311.0 245.5C308.0 248.4 305.7 250.6 301.0 253.2C296.3 255.8 288.5 259.3 283.0 261.2C277.5 263.1 273.5 263.9 268.0 264.5C262.5 265.0 254.7 264.8 250.0 264.4C245.3 264.1 243.8 263.6 240.0 262.4C236.2 261.2 231.7 259.9 227.0 257.2C222.3 254.4 219.2 244.9 212.0 246.0C204.8 247.1 192.2 260.0 184.0 263.7C175.8 267.5 169.3 267.9 163.0 268.5C156.7 269.1 150.5 267.9 146.0 267.2C141.5 266.5 139.2 265.5 136.0 264.2C132.8 262.8 130.7 262.4 127.0 259.2C123.3 256.0 117.7 250.2 114.0 245.3C110.3 240.3 111.0 232.1 105.0 229.7C99.0 227.2 84.8 230.9 78.0 230.5C71.2 230.1 68.7 228.9 64.0 227.2C59.3 225.4 54.7 223.6 49.7 220.0C44.7 216.4 38.7 211.0 34.0 205.5C29.3 200.0 25.2 192.9 21.8 187.0C18.5 181.1 17.0 178.0 13.8 170.0C10.7 162.0 4.6 144.8 2.8 139.0C1.0 133.2 -0.7 134.0 3.0 135.2C6.7 136.5 19.8 144.4 25.0 146.7C30.2 149.1 31.0 149.0 34.0 149.4C37.0 149.8 39.7 150.0 43.0 149.2C46.3 148.4 46.5 149.8 54.0 144.7C61.5 139.7 80.5 124.0 88.0 118.8C95.5 113.7 94.5 115.3 99.0 113.8C103.5 112.3 111.7 113.8 115.0 109.8C118.3 105.8 117.4 95.8 118.8 90.0C120.3 84.2 121.6 79.8 123.7 75.0C125.9 70.2 128.2 65.3 131.6 61.0C134.9 56.7 140.1 51.9 143.7 49.0C147.3 46.1 149.8 45.2 153.0 43.8C156.2 42.4 159.7 41.5 163.0 40.6C166.3 39.7 167.8 39.0 173.0 38.6C178.2 38.2 188.9 40.3 194.0 38.1C199.1 35.8 199.3 29.2 203.5 25.0C207.7 20.8 214.4 15.8 219.0 12.8C223.6 9.8 225.8 8.6 231.0 6.8C236.2 5.0 243.5 2.9 250.5 2.0Z" fill="#fff"/>
+      <path d="M249.5 10.0C255.0 9.6 267.4 8.9 274.0 9.5C280.6 10.2 284.8 12.2 289.0 13.7C293.2 15.3 295.3 16.0 299.0 18.7C302.7 21.4 308.6 27.0 311.5 30.0C314.4 33.0 314.4 32.8 316.3 37.0C318.2 41.2 318.5 52.0 323.0 55.1C327.5 58.2 337.5 54.9 343.0 55.5C348.5 56.1 351.1 56.7 356.0 58.7C360.9 60.8 367.5 64.1 372.4 68.0C377.3 71.9 381.8 77.3 385.3 82.0C388.8 86.7 391.1 91.2 393.3 96.0C395.4 100.8 397.1 106.7 398.3 111.0C399.5 115.3 400.1 115.8 400.5 122.0C400.8 128.2 401.0 141.2 400.5 148.0C399.9 154.8 399.0 157.8 397.3 163.0C395.6 168.2 393.8 173.6 390.3 179.0C386.7 184.4 381.4 190.9 376.0 195.5C370.6 200.0 363.5 203.8 358.0 206.3C352.5 208.8 348.8 210.0 343.0 210.5C337.2 211.0 328.7 210.8 323.0 209.3C317.3 207.7 312.2 203.7 308.8 201.0C305.5 198.3 304.4 196.5 302.7 193.0C301.0 189.5 299.2 183.8 298.5 180.0C297.8 176.2 297.8 174.0 298.5 170.0C299.2 166.0 300.7 160.4 302.7 156.0C304.8 151.6 309.1 146.0 311.0 143.6C312.9 141.2 311.8 142.2 314.0 141.7C316.2 141.2 320.8 140.4 324.0 140.5C327.2 140.7 331.1 142.4 333.0 142.5C334.9 142.6 335.1 141.7 335.5 141.0C335.8 140.3 335.8 139.0 335.3 138.0C334.7 137.0 334.7 135.6 332.0 134.7C329.3 133.8 323.2 132.2 319.0 132.5C314.8 132.8 310.2 134.8 307.0 136.7C303.8 138.6 301.7 141.1 299.5 144.0C297.3 146.9 295.2 150.5 293.7 154.0C292.2 157.5 291.1 160.3 290.5 165.0C290.0 169.7 290.0 177.2 290.5 182.0C291.1 186.8 291.8 189.9 293.7 194.0C295.6 198.1 298.1 203.0 302.0 206.5C305.9 210.0 314.9 211.7 317.1 215.0C319.3 218.3 316.5 222.6 315.3 226.0C314.1 229.4 312.1 232.6 310.0 235.4C307.9 238.2 306.1 240.4 302.4 243.0C298.7 245.6 292.4 249.2 288.0 251.3C283.6 253.3 280.8 254.2 276.0 255.3C271.2 256.3 265.0 257.7 259.0 257.5C253.0 257.3 245.6 256.0 240.0 254.3C234.4 252.5 229.9 250.3 225.6 247.0C221.3 243.7 220.3 233.5 214.0 234.6C207.7 235.6 194.2 249.3 188.0 253.3C181.8 257.2 180.5 257.1 177.0 258.3C173.5 259.5 171.0 260.1 167.0 260.5C163.0 260.8 158.3 261.3 153.0 260.5C147.7 259.6 139.9 257.9 135.0 255.3C130.1 252.7 126.6 248.4 123.5 245.0C120.5 241.6 118.9 239.3 116.7 235.0C114.6 230.7 111.9 224.0 110.7 219.0C109.5 214.0 109.4 208.8 109.5 205.0C109.7 201.2 110.4 198.8 111.7 196.0C113.1 193.2 115.1 190.2 117.6 188.0C120.2 185.8 123.3 184.1 127.0 182.7C130.7 181.3 135.3 179.9 140.0 179.5C144.7 179.1 151.3 179.8 155.0 180.5C158.7 181.2 159.8 181.8 162.0 183.7C164.2 185.6 166.5 189.0 168.3 192.0C170.0 195.0 171.5 200.2 172.7 202.0C173.9 203.8 174.7 204.3 175.3 203.0C175.9 201.7 177.0 197.4 176.3 194.0C175.6 190.6 173.0 185.5 171.0 182.6C169.0 179.7 167.5 178.5 164.0 176.7C160.5 174.9 155.3 172.4 150.0 171.7C144.7 171.1 137.3 171.6 132.0 172.7C126.7 173.9 121.2 177.1 118.0 178.7C114.8 180.3 114.7 181.0 113.0 182.5C111.3 184.0 109.4 185.6 107.7 188.0C106.0 190.4 103.8 194.5 102.7 197.0C101.7 199.5 101.5 199.2 101.5 203.0C101.5 206.8 102.9 216.8 102.5 220.0C102.0 223.2 102.2 221.7 99.0 222.3C95.8 222.8 88.7 224.0 83.0 223.5C77.3 223.0 70.4 221.3 65.0 219.3C59.6 217.2 54.9 214.2 50.6 211.0C46.4 207.8 42.8 204.0 39.5 200.0C36.2 196.0 33.5 191.8 30.7 187.0C27.9 182.2 25.1 176.3 22.7 171.0C20.4 165.7 17.7 158.1 16.7 155.0C15.8 151.9 14.0 152.0 17.0 152.4C20.0 152.8 30.0 156.8 35.0 157.5C40.0 158.1 42.8 157.5 47.0 156.3C51.2 155.1 52.0 155.7 60.0 150.3C68.0 144.9 87.3 128.8 95.0 123.7C102.7 118.6 101.3 120.7 106.0 119.7C110.7 118.8 119.7 122.2 123.0 118.1C126.3 114.0 124.4 101.7 125.7 95.0C127.0 88.3 129.2 82.2 130.7 78.0C132.2 73.8 132.6 73.2 134.7 70.0C136.9 66.8 139.6 62.4 143.6 59.0C147.7 55.6 154.1 51.8 159.0 49.7C163.9 47.7 168.1 47.0 173.0 46.5C177.9 46.1 186.1 45.1 188.3 47.0C190.6 48.9 186.8 53.7 186.5 58.0C186.2 62.3 186.1 69.0 186.5 73.0C186.9 77.0 187.4 78.8 188.7 82.0C190.1 85.2 191.1 88.3 194.5 92.0C197.9 95.7 203.3 101.2 209.0 104.3C214.7 107.4 223.5 109.4 229.0 110.5C234.5 111.5 237.5 111.2 242.0 110.5C246.5 109.8 252.5 107.8 256.0 106.3C259.5 104.8 261.1 103.2 263.0 101.5C264.9 99.8 266.0 98.4 267.3 96.0C268.5 93.6 270.0 90.8 270.5 87.0C271.0 83.2 271.5 78.2 270.3 73.0C269.0 67.8 264.5 58.6 263.0 55.9C261.5 53.2 261.6 55.9 261.0 56.6C260.4 57.3 259.3 56.9 259.5 60.0C259.8 63.1 262.4 70.3 262.5 75.0C262.6 79.7 262.0 84.1 260.3 88.0C258.5 91.9 255.4 95.9 252.0 98.3C248.6 100.7 244.0 102.0 240.0 102.5C236.0 103.0 232.9 102.8 228.0 101.3C223.1 99.7 215.0 95.9 210.6 93.0C206.2 90.1 204.1 88.2 201.7 84.0C199.4 79.8 197.4 72.3 196.5 68.0C195.7 63.7 196.2 61.3 196.5 58.0C196.9 54.7 197.9 50.8 198.7 48.0C199.6 45.2 199.9 44.0 201.7 41.0C203.5 38.0 205.5 33.9 209.5 30.0C213.6 26.1 220.8 20.7 226.0 17.7C231.2 14.7 237.1 13.0 241.0 11.7C244.9 10.4 244.0 10.4 249.5 10.0Z" fill="#be1622" fill-rule="evenodd"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-eye"><svg class="loader-tomoe" viewBox="0 0 100 100"><g fill="#050000"><path id="tm" d="M50 20.5a6.5 6.5 0 1 1-.1 0c-5 0-11-4-10-11 2 5 6 9 10.1 11z"/><use href="#tm" transform="rotate(120 50 50)"/><use href="#tm" transform="rotate(240 50 50)"/></g></svg></div>
+    <div class="loader-kanji">暁</div>
+    <div class="loader-bar"><span id="loadBar"></span></div>
+    <div class="loader-txt">Despertando o Sharingan</div>
+  </div>
+</div>
+
+
+<div id="crowShade"></div>
+<canvas id="crows"></canvas>
+<canvas id="ambient"></canvas>
+<canvas id="cursorFire"></canvas>
+
+<nav id="nav">
+  <a href="#home" class="brand" data-crow>
+    <svg viewBox="0 0 410 270"><use href="#cloud"/></svg>
+    <div><b>AKATSUKI</b><small>BRAZILIAN JIU-JITSU</small></div>
+  </a>
+  <ul class="nav-links" id="navMenu">
+    <li style="--i:0"><a href="#organizacao" data-crow>Organização</a></li>
+    <li style="--i:1"><a href="#faixas" data-crow>Faixas</a></li>
+    <li style="--i:2"><a href="#jutsus" data-crow>Jutsus</a></li>
+    <li style="--i:3"><a href="#horarios" data-crow>Horários</a></li>
+    <li style="--i:4"><a href="#planos" data-crow>Planos</a></li>
+    <li class="menu-extra" style="--i:5"><a href="#recrutamento" class="btn" data-crow>Aula experimental grátis →</a><small>Seg a Sáb · 07h às 22h</small></li>
+  </ul>
+  <a href="#recrutamento" class="nav-cta" data-crow><span>Aula Experimental</span></a>
+  <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="navMenu"><i></i><i></i><i></i></button>
+</nav>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="fog"></div>
+  <div class="kanji-side">暁柔術</div>
+  <div class="hero-copy">
+    <div class="tag">Academia de Jiu-Jitsu · Desde 2026</div>
+    <h1 class="glitch" data-text="AKATSUKI&#10;BJJ">AKATSUKI<br><span class="r">BJJ</span></h1>
+    <p class="lead">Dez lutadores. Um kimono negro. Nuvens vermelhas. Treine a arte suave com a disciplina de uma <em>organização lendária</em> — da faixa branca à faixa preta.</p>
+    <div class="btns">
+      <a href="#recrutamento" class="btn" data-crow>Junte-se à Akatsuki →</a>
+      <a href="#jutsus" class="btn ghost" data-crow>Ver Jutsus</a>
+    </div>
+    <div class="hero-stats">
+      <div><b data-count="10">0</b><span>Sensei & Membros</span></div>
+      <div><b data-count="480">0</b><span>Alunos ativos</span></div>
+      <div><b data-count="57">0</b><span>Medalhas</span></div>
+    </div>
+  </div>
+  <div class="eye-wrap">
+    <canvas id="sharingan"></canvas>
+    <div class="eye-label">写輪眼 · Sharingan · entre com o cursor</div>
+  </div>
+  <div class="scroll-hint"><i></i>Role para despertar</div>
+</section>
+
+<div class="marquee"><div class="marquee-track" id="m1"></div></div>
+<div class="marquee alt"><div class="marquee-track" id="m2"></div></div>
+
+<!-- ABOUT -->
+<section id="organizacao">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">壱 — 01</div>
+      <h2 class="sec-title split">A Organização</h2>
+    </div>
+    <p class="sec-desc reveal">Não somos uma academia comum. Somos um clã. Cada membro carrega a nuvem vermelha no peito e o compromisso de evoluir no tatame.</p>
+  </div>
+  <div class="about-grid">
+    <div class="spot reveal" id="spot">
+      <img class="gray" src="assets/akatsuki-team.webp" alt="" />
+      <img class="color" src="assets/akatsuki-team.webp" alt="Equipe Akatsuki BJJ de kimonos pretos com nuvens vermelhas" />
+      <div class="spot-corners"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="about-text reveal">
+      <h3>Kimono negro.<br><span>Nuvem vermelha.</span><br>Espírito inquebrável.</h3>
+      <p>Na Akatsuki BJJ, o Jiu-Jitsu é tratado como um caminho ninja: técnica, estratégia e paciência acima da força bruta.</p>
+      <p>Turmas para iniciantes, competidores, kids e feminino — com ambiente pesado no treino e leve na amizade.</p>
+      <div class="pillars">
+        <div><b>Técnica</b><small>Fundamentos sólidos</small></div>
+        <div><b>Estratégia</b><small>Pensar 3 passos à frente</small></div>
+        <div><b>Disciplina</b><small>Constância diária</small></div>
+        <div><b>Irmandade</b><small>Ninguém evolui sozinho</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BELTS -->
+<section id="faixas">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">弐 — 02</div>
+      <h2 class="sec-title split">Hierarquia <span class="o">das Faixas</span></h2>
+    </div>
+    <p class="sec-desc reveal">Cada faixa é um novo nível de chakra. Passe o mouse e sinta a pressão de cada graduação.</p>
+  </div>
+  <div class="belts">
+    <div class="belt-card reveal" style="--c:#f3eee8"><svg class="cloud-bg" viewBox="0 0 410 270"><use href="#cloud"/></svg><div class="rank-k">白</div><div class="belt-strip"></div><h4>Branca</h4><div class="rank">Genin</div><p>O início do caminho. Sobrevivência, postura e as primeiras fugas.</p><div class="glare"></div></div>
+    <div class="belt-card reveal" style="--c:#2b59ff"><svg class="cloud-bg" viewBox="0 0 410 270"><use href="#cloud"/></svg><div class="rank-k">青</div><div class="belt-strip"></div><h4>Azul</h4><div class="rank">Chunin</div><p>Guarda viva, raspagens e as primeiras finalizações encaixadas.</p><div class="glare"></div></div>
+    <div class="belt-card reveal" style="--c:#8b5cf6"><svg class="cloud-bg" viewBox="0 0 410 270"><use href="#cloud"/></svg><div class="rank-k">紫</div><div class="belt-strip"></div><h4>Roxa</h4><div class="rank">Jonin</div><p>Fluidez e jogo próprio. Aqui o Rinnegan começa a despertar.</p><div class="glare"></div></div>
+    <div class="belt-card reveal" style="--c:#a0622d"><svg class="cloud-bg" viewBox="0 0 410 270"><use href="#cloud"/></svg><div class="rank-k">茶</div><div class="belt-strip"></div><h4>Marrom</h4><div class="rank">ANBU</div><p>Precisão cirúrgica. Pressão, timing e leitura total do adversário.</p><div class="glare"></div></div>
+    <div class="belt-card reveal" style="--c:#ff2a3d"><svg class="cloud-bg" viewBox="0 0 410 270"><use href="#cloud"/></svg><div class="rank-k">黒</div><div class="belt-strip black" style="background:#111;box-shadow:0 0 24px -4px #ff2a3d"></div><h4>Preta</h4><div class="rank">Akatsuki</div><p>Maestria. Quem chega aqui não luta mais — conduz a luta.</p><div class="glare"></div></div>
+  </div>
+</section>
+
+<!-- JUTSUS -->
+<section id="jutsus">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">参 — 03</div>
+      <h2 class="sec-title split">Pergaminho <span class="o">de Jutsus</span></h2>
+    </div>
+    <p class="sec-desc reveal">As técnicas proibidas que você vai dominar no tatame da Akatsuki.</p>
+  </div>
+  <div class="jutsus">
+    <div class="jutsu reveal"><div class="n">一</div><div><h5>Mata-Leão</h5><div class="jp">Tsukuyomi no Jime</div></div><p>O estrangulamento pelas costas que coloca o oponente num genjutsu do qual não há retorno.</p><div class="lvl"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="jutsu reveal"><div class="n">二</div><div><h5>Triângulo</h5><div class="jp">Sankaku Fūin</div></div><p>Um selo de três pontas com as pernas. Uma vez fechado, o chakra do adversário se esvai.</p><div class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="jutsu reveal"><div class="n">三</div><div><h5>Kimura</h5><div class="jp">Shinra Tensei Lock</div></div><p>Controle total do ombro — repele qualquer defesa com pura alavanca.</p><div class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="jutsu reveal"><div class="n">四</div><div><h5>Berimbolo</h5><div class="jp">Kamui Rotation</div></div><p>Inversão giratória que teletransporta você direto para as costas do oponente.</p><div class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="jutsu reveal"><div class="n">五</div><div><h5>Chave de Calcanhar</h5><div class="jp">Amaterasu Ashi</div></div><p>A chama negra das leglocks. Reservada aos níveis avançados e competidores.</p><div class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="horarios">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">四 — 04</div>
+      <h2 class="sec-title split">Missões <span class="o">da Semana</span></h2>
+    </div>
+    <p class="sec-desc reveal">Escolha o horário da sua missão. Todas as turmas abertas para aula experimental.</p>
+  </div>
+  <div class="sched reveal">
+    <div class="day"><h6>Seg</h6><div class="slot"><b>07:00</b><span>Fundamentos</span></div><div class="slot" style="--c:#8b5cf6"><b>12:00</b><span>No-Gi</span></div><div class="slot"><b>19:30</b><span>Avançado</span></div></div>
+    <div class="day"><h6>Ter</h6><div class="slot" style="--c:#e8b931"><b>09:00</b><span>Kids</span></div><div class="slot" style="--c:#2b59ff"><b>18:30</b><span>Feminino</span></div><div class="slot"><b>20:00</b><span>Competição</span></div></div>
+    <div class="day"><h6>Qua</h6><div class="slot"><b>07:00</b><span>Fundamentos</span></div><div class="slot" style="--c:#8b5cf6"><b>12:00</b><span>No-Gi</span></div><div class="slot"><b>19:30</b><span>Avançado</span></div></div>
+    <div class="day"><h6>Qui</h6><div class="slot" style="--c:#e8b931"><b>09:00</b><span>Kids</span></div><div class="slot" style="--c:#2b59ff"><b>18:30</b><span>Feminino</span></div><div class="slot"><b>20:00</b><span>Competição</span></div></div>
+    <div class="day"><h6>Sex</h6><div class="slot"><b>07:00</b><span>Fundamentos</span></div><div class="slot" style="--c:#8b5cf6"><b>18:00</b><span>Open Mat No-Gi</span></div></div>
+    <div class="day"><h6>Sáb</h6><div class="slot" style="--c:#ff2a3d"><b>10:00</b><span>Treinão Akatsuki</span></div><div class="slot" style="--c:#e8b931"><b>11:30</b><span>Kids</span></div></div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="planos">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">五 — 05</div>
+      <h2 class="sec-title split">Escolha <span class="o">seu Rank</span></h2>
+    </div>
+    <p class="sec-desc reveal">Planos para cada nível de comprometimento. Kimono oficial com nuvens vermelhas incluso no plano anual.</p>
+  </div>
+  <div class="plans">
+    <div class="plan reveal"><div class="pk">下忍</div><h4>Genin</h4><div class="price">R$149<small>/mês</small></div><ul><li>2x por semana</li><li>Turmas de fundamentos</li><li>Acesso ao app de técnicas</li></ul><a href="#recrutamento" class="btn ghost" data-crow>Começar</a></div>
+    <div class="plan feat reveal"><div class="pk">上忍</div><h4>Jonin</h4><div class="price">R$219<small>/mês</small></div><ul><li>Treinos ilimitados</li><li>Gi + No-Gi</li><li>Treinão de sábado</li><li>Avaliação de faixa semestral</li></ul><a href="#recrutamento" class="btn" data-crow>Quero esse</a></div>
+    <div class="plan reveal"><div class="pk">暁</div><h4>Akatsuki</h4><div class="price">R$2.290<small>/ano</small></div><ul><li>Tudo do Jonin</li><li>Kimono oficial Akatsuki</li><li>Equipe de competição</li><li>Aulas particulares mensais</li></ul><a href="#recrutamento" class="btn ghost" data-crow>Entrar no clã</a></div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="recrutamento" class="join">
+  <div class="moon"></div>
+  <div class="reveal">
+    <div class="sec-num">六 — 06</div>
+    <h2>O clã está<br><span>recrutando.</span></h2>
+    <p>Agende sua aula experimental gratuita. Traga só a vontade — o kimono a gente empresta.</p>
+    <div class="contact-list">
+      <div><i>所</i>Rua da Aurora Vermelha, 777 — Centro</div>
+      <div><i>話</i>(11) 99999-0000</div>
+      <div><i>時</i>Seg a Sáb · 07h às 22h</div>
+    </div>
+  </div>
+  <form class="reveal" id="joinForm">
+    <div class="form-body">
+      <h3>Pergaminho de Recrutamento</h3>
+      <div class="field"><input id="f1" required placeholder=" " /><label for="f1">Seu nome</label></div>
+      <div class="field"><input id="f2" type="tel" required placeholder=" " /><label for="f2">WhatsApp</label></div>
+      <div class="field"><select id="f3"><option>Branca (nunca treinei)</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option></select><label for="f3">Sua faixa</label></div>
+      <div class="field"><select id="f4"><option>Fundamentos</option><option>No-Gi</option><option>Feminino</option><option>Kids</option><option>Competição</option></select><label for="f4">Turma</label></div>
+      <button class="btn" type="submit" style="width:100%;justify-content:center">Enviar Pergaminho →</button>
+    </div>
+    <div class="form-ok"><b>Missão aceita.</b><p>Os corvos levaram sua mensagem. Entraremos em contato em breve.</p></div>
+  </form>
+</section>
+</main>
+
+<footer>
+  <div class="foot-top">
+    <a href="#home" class="brand" data-crow><svg viewBox="0 0 410 270"><use href="#cloud"/></svg><div><b>AKATSUKI</b><small>BRAZILIAN JIU-JITSU</small></div></a>
+    <div class="socials"><a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="YouTube">YT</a><a href="#" aria-label="TikTok">TT</a><a href="#" aria-label="WhatsApp">WA</a></div>
+  </div>
+  <div class="foot-big">AKATSUKI BJJ</div>
+  <div class="foot-bot">
+    <span>© 2026 Akatsuki BJJ · Todos os direitos reservados</span>
+    <span>Desenvolvido por <a href="https://cassidori.dev" target="_blank" rel="noopener">cassidori.dev</a></span>
+  </div>
+</footer>
+
+<button class="progress-eye" id="toTop" aria-label="Voltar ao topo">
+  <svg viewBox="0 0 60 60">
+    <defs>
+      <radialGradient id="irisG" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ff3b3b"/><stop offset=".6" stop-color="#d0101c"/><stop offset="1" stop-color="#5a0006"/>
+      </radialGradient>
+      <!-- tomoe: cabeça + cauda em vírgula -->
+      <path id="tomoe" d="M30 12.4c2 0 3.6 1.6 3.6 3.6s-1.6 3.6-3.6 3.6-3.6-1.6-3.6-3.6c0-1 .4-1.9 1.1-2.6-2.8.2-5 1.6-6.3 3.6.5-3.7 3.9-6.6 8.8-6.6z"/>
+      <path id="bladeItachi" d="M30 30C27 23 28 13 37 6.5 33.5 13 34 21 36.5 27.5Z"/>
+      <path id="hookObito" d="M30 18.5C38 16 45 18 48.5 25 43 21.5 37 21.5 32.5 24Z"/>
+      <path id="bladeShisui" d="M30 30C31 22 36 14 44.5 11 39 16.5 37 23 36.5 30Z"/>
+    </defs>
+    <circle cx="30" cy="30" r="27" fill="#0a0000"/>
+    <circle cx="30" cy="30" r="25.5" fill="url(#irisG)"/>
+    <g class="mk-spin" fill="#0a0000">
+      <!-- 0: Sharingan (3 tomoe) -->
+      <g class="mk on">
+        <circle cx="30" cy="30" r="14" fill="none" stroke="#3a0004" stroke-width=".9"/>
+        <use href="#tomoe"/><use href="#tomoe" transform="rotate(120 30 30)"/><use href="#tomoe" transform="rotate(240 30 30)"/>
+        <circle cx="30" cy="30" r="4.2"/>
+      </g>
+      <!-- 1: Mangekyō de Itachi (cata-vento de 3 lâminas) -->
+      <g class="mk">
+        <circle cx="30" cy="30" r="22" fill="none" stroke="#0a0000" stroke-width="1.6"/>
+        <use href="#bladeItachi"/><use href="#bladeItachi" transform="rotate(120 30 30)"/><use href="#bladeItachi" transform="rotate(240 30 30)"/>
+        <circle cx="30" cy="30" r="6.5"/>
+        <circle cx="30" cy="30" r="2.2" fill="#d0101c"/>
+      </g>
+      <!-- 2: Mangekyō de Obito/Kakashi (anel com 3 foices) -->
+      <g class="mk">
+        <circle cx="30" cy="30" r="10" fill="none" stroke="#0a0000" stroke-width="4.5"/>
+        <use href="#hookObito"/><use href="#hookObito" transform="rotate(120 30 30)"/><use href="#hookObito" transform="rotate(240 30 30)"/>
+        <circle cx="30" cy="30" r="3.6"/>
+      </g>
+      <!-- 3: Mangekyō de Sasuke (estrela de 6 pontas) -->
+      <g class="mk">
+        <ellipse cx="30" cy="30" rx="4.2" ry="23"/>
+        <ellipse cx="30" cy="30" rx="4.2" ry="23" transform="rotate(60 30 30)"/>
+        <ellipse cx="30" cy="30" rx="4.2" ry="23" transform="rotate(120 30 30)"/>
+        <circle cx="30" cy="30" r="8.5" fill="#d0101c"/>
+        <circle cx="30" cy="30" r="8.5" fill="none" stroke="#0a0000" stroke-width="1.6"/>
+        <circle cx="30" cy="30" r="3.4"/>
+      </g>
+      <!-- 4: Mangekyō de Shisui (shuriken de 4 lâminas) -->
+      <g class="mk">
+        <use href="#bladeShisui"/><use href="#bladeShisui" transform="rotate(90 30 30)"/><use href="#bladeShisui" transform="rotate(180 30 30)"/><use href="#bladeShisui" transform="rotate(270 30 30)"/>
+        <circle cx="30" cy="30" r="5.5"/>
+      </g>
+    </g>
+    <circle cx="23" cy="21" r="3" fill="#fff" opacity=".35"/>
+    <circle class="ring" cx="30" cy="30" r="28.5" fill="none" stroke="#ff2a3d" stroke-width="3" stroke-dasharray="179" stroke-dashoffset="179" transform="rotate(-90 30 30)"/>
+  </svg>
+</button>
+
+<script>
+/* ================= GENERAL UI ================= */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Loader
+(() => {
+  const bar = document.getElementById('loadBar'); let p = 0;
+  const iv = setInterval(() => { p = Math.min(100, p + Math.random()*18); bar.style.width = p + '%'; if (p >= 100) clearInterval(iv); }, 120);
+  let shown = false;
+  const finish = () => {
+    if (shown) return; shown = true;
+    bar.style.width = '100%';
+    document.getElementById('loader').classList.add('done');
+    window.crowBurst && window.crowBurst(null, 70);
+  };
+  addEventListener('load', () => setTimeout(finish, 900));
+  setTimeout(finish, 4500);   // rede lenta: não prende o visitante no loader
+})();
+// Em telas de toque não há cursor: o rótulo do olho orienta a tocar
+(() => {
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const l = document.querySelector('.eye-label'); if (l) l.textContent = '写輪眼 · Sharingan · toque no olho';
+})();
+
+// Nav
+const nav = document.getElementById('nav');
+const ring = document.querySelector('.progress-eye .ring');
+// Sharingan do botão: alterna entre os Mangekyō
+(() => {
+  const mks = document.querySelectorAll('.progress-eye .mk'); let i = 0;
+  setInterval(() => { mks[i].classList.remove('on'); i = (i + 1) % mks.length; mks[i].classList.add('on'); }, 2600);
+})();
+addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', scrollY > 40);
+  const pr = scrollY / (document.documentElement.scrollHeight - innerHeight);
+  ring.style.strokeDashoffset = 179 * (1 - pr);
+}, {passive:true});
+// Menu mobile (tela cheia)
+const burger = document.getElementById('burger');
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  document.body.classList.toggle('menu-open', open);
+  burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+}
+burger.onclick = () => setMenu(!nav.classList.contains('open'));
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); } });
+
+// Marquees
+const words = ['ARTE SUAVE','暁','FAIXA PRETA','柔術','OSS','TÉCNICA > FORÇA','忍','NO-GI','KIMONO NEGRO'];
+const cloudSvg = '<svg viewBox="0 0 410 270"><use href="#cloud"/></svg>';
+['m1','m2'].forEach(id => {
+  const html = words.map(w => `<span>${w}${cloudSvg}</span>`).join('');
+  document.getElementById(id).innerHTML = html + html;
+});
+
+// Split titles into chars
+document.querySelectorAll('.split').forEach(el => {
+  let i = 0;
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(word => {
+          if (!word) return;
+          if (/^\s+$/.test(word)) { frag.append(' '); return; }
+          const w = document.createElement('span'); w.className = 'w';
+          [...word].forEach(c => { const s = document.createElement('span'); s.className='ch'; s.textContent=c; s.style.transitionDelay = (i++*35)+'ms'; w.append(s); });
+          frag.append(w);
+        });
+        n.replaceWith(frag);
+      } else walk(n);
+    });
+  };
+  walk(el);
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+document.querySelectorAll('.reveal,.split').forEach((el,i) => { el.style.transitionDelay ||= ((i%5)*80)+'ms'; io.observe(el); });
+
+// Counters
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const t = +e.target.dataset.count, t0 = performance.now();
+  const step = now => { const k = Math.min(1,(now-t0)/1800); e.target.textContent = Math.round(t*(1-Math.pow(1-k,3))) + (k===1 && t>50 ? '+' : ''); if (k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}));
+document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+// Spotlight image
+const spot = document.getElementById('spot');
+let spotTouched = 0;
+spot.addEventListener('pointermove', e => { spotTouched = performance.now(); const r = spot.getBoundingClientRect(); spot.style.setProperty('--x', (e.clientX-r.left)+'px'); spot.style.setProperty('--y', (e.clientY-r.top)+'px'); });
+// Sem mouse (celular/tablet) ou parado: a luz passeia sozinha pela imagem
+(function wander(t){
+  if (performance.now() - spotTouched > 2000) {
+    const s = t/1000;
+    spot.style.setProperty('--x', (50 + 38*Math.sin(s*.45)) + '%');
+    spot.style.setProperty('--y', (50 + 30*Math.sin(s*.7+1)) + '%');
+  }
+  requestAnimationFrame(wander);
+})(0);
+// Fecha o menu mobile ao redimensionar para desktop
+addEventListener('resize', () => { if (innerWidth > 900 && nav.classList.contains('open')) setMenu(false); });
+
+// Tilt belt cards
+document.querySelectorAll('.belt-card').forEach(c => {
+  c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
+    c.style.transform = `rotateY(${(x-.5)*18}deg) rotateX(${(.5-y)*18}deg) translateZ(10px)`;
+    c.style.setProperty('--gx', x*100+'%'); c.style.setProperty('--gy', y*100+'%');
+  });
+  c.addEventListener('pointerleave', () => c.style.transform = '');
+});
+
+/* ================= ITACHI CROW TRANSITION ================= */
+(() => {
+  const cv = document.getElementById('crows'), ctx = cv.getContext('2d'), mainCtx = ctx, shade = document.getElementById('crowShade');
+  let W, H, DPR = Math.min(devicePixelRatio, 2);
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); };
+  size(); addEventListener('resize', size);
+
+  function drawCrow(x, y, s, flap, ang, alpha=1, ctx=mainCtx) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.scale(s,s); ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#050305';
+    const f = Math.sin(flap); // -1..1
+    // wings (top view, mirrored)
+    for (const side of [1,-1]) {
+      ctx.beginPath();
+      ctx.moveTo(4, 0);
+      ctx.quadraticCurveTo(0, side*(10+8*f), -6, side*(24+10*f));
+      ctx.lineTo(-9, side*(20+9*f)); ctx.lineTo(-11, side*(22+9*f)); ctx.lineTo(-12, side*(17+7*f));
+      ctx.lineTo(-15, side*(18+7*f)); ctx.lineTo(-14, side*(12+4*f));
+      ctx.quadraticCurveTo(-10, side*4, -6, 0);
+      ctx.fill();
+    }
+    // body + tail + head + beak
+    ctx.beginPath(); ctx.ellipse(0,0,11,4.2,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-9,0); ctx.lineTo(-20,-5); ctx.lineTo(-18,0); ctx.lineTo(-20,5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(11,0,4.2,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(14,-1.6); ctx.lineTo(20,0); ctx.lineTo(14,1.6); ctx.fill();
+    // red eye (sharingan glint)
+    ctx.fillStyle = '#ff2a3d'; ctx.beginPath(); ctx.arc(12.5,-1.8,.9,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  let crows = [], feathers = [], running = false, onMid = null, t0 = 0, dur = 1600, midDone = false, mode = 'full';
+
+  function spawn(n, full) {
+    crows = [];
+    for (let i=0;i<n;i++) {
+      const fromLeft = Math.random() < .5;
+      const sx = fromLeft ? -80 - Math.random()*300 : W + 80 + Math.random()*300;
+      const sy = Math.random()*H*1.2 - H*.1;
+      const tx = full ? Math.random()*W : (fromLeft ? W + 200 : -200);
+      const ty = full ? Math.random()*H : sy + (Math.random()-.5)*H*.6;
+      const a = Math.atan2(ty-H/2, tx-W/2);
+      crows.push({sx,sy,tx,ty,x:sx,y:sy,s:(.8+Math.random()*1.6)*(W<700?.7:1),flap:Math.random()*6,fs:.35+Math.random()*.25,
+        ox: Math.cos(a+ (Math.random()-.5)) , oy: Math.sin(a+(Math.random()-.5)), sp: 700+Math.random()*900, d: Math.random()*.15});
+    }
+  }
+
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    ctx.clearRect(0,0,W,H);
+    if (mode === 'full') {
+      shade.style.opacity = Math.pow(Math.sin(Math.PI * Math.min(1, t*1.05)), 1.4) * .96;
+      if (t > .5 && !midDone) { midDone = true; onMid && onMid(); for (let i=0;i<60;i++) feathers.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*2,vy:Math.random()*1.5+.5,r:Math.random()*6,vr:(Math.random()-.5)*.1,s:.6+Math.random(),l:1}); }
+    }
+    for (const c of crows) {
+      let k = Math.max(0, Math.min(1, (t - c.d) / (1 - c.d)));
+      let px, py, ang;
+      if (mode === 'full') {
+        if (k < .5) { const e = 1 - Math.pow(1 - k*2, 3); px = c.sx + (c.tx-c.sx)*e; py = c.sy + (c.ty-c.sy)*e + Math.sin(k*12+c.flap)*10; ang = Math.atan2(c.ty-c.sy, c.tx-c.sx); }
+        else { const e = Math.pow((k-.5)*2, 2); px = c.tx + c.ox*c.sp*e; py = c.ty + c.oy*c.sp*e; ang = Math.atan2(c.oy, c.ox); }
+      } else {
+        px = c.sx + (c.tx-c.sx)*k; py = c.sy + (c.ty-c.sy)*k + Math.sin(k*10+c.flap)*20; ang = Math.atan2(c.ty-c.sy, c.tx-c.sx);
+      }
+      c.flap += c.fs * 1.6;
+      drawCrow(px, py, c.s, c.flap, ang);
+    }
+    // feathers
+    ctx.fillStyle = '#0a0608';
+    feathers = feathers.filter(f => f.l > 0);
+    for (const f of feathers) {
+      f.x += f.vx + Math.sin(f.y*.02); f.y += f.vy; f.r += f.vr; f.l -= .006;
+      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.r); ctx.scale(f.s,f.s); ctx.globalAlpha = Math.max(0,f.l);
+      ctx.beginPath(); ctx.ellipse(0,0,10,2.6,0,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#2a0a10'; ctx.lineWidth=.6; ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(10,0); ctx.stroke(); ctx.restore();
+    }
+    if (t < 1 || feathers.length) requestAnimationFrame(frame);
+    else { running = false; shade.style.opacity = 0; ctx.clearRect(0,0,W,H); }
+  }
+
+  // full transition: crows swarm screen, callback at peak darkness
+  window.crowTransition = (cb) => {
+    if (reduce) { cb && cb(); return; }
+    if (running) { cb && cb(); return; }
+    running = true; mode = 'full'; midDone = false; onMid = cb; dur = 1500; t0 = performance.now();
+    spawn(W < 700 ? 90 : 180, true);
+    requestAnimationFrame(frame);
+  };
+  // light flock fly-by
+  window.crowBurst = (_, n=40) => {
+    if (reduce || running) return;
+    running = true; mode = 'pass'; onMid = null; dur = 2600; t0 = performance.now();
+    spawn(n, false); requestAnimationFrame(frame);
+  };
+
+  document.querySelectorAll('a[data-crow]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href'); const target = document.querySelector(id); if (!target) return;
+    e.preventDefault(); setMenu(false);
+    crowTransition(() => { target.scrollIntoView({behavior:'instant', block:'start'}); history.replaceState(null,'',id); });
+  }));
+  document.getElementById('toTop').onclick = () => crowTransition(() => scrollTo({top:0, behavior:'instant'}));
+
+  /* ---- Três tsurus de origami: cruzam a tela juntos em intervalos aleatórios ---- */
+  const solo = document.createElement('canvas');
+  solo.id = 'origamiBirds';
+  solo.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:148;pointer-events:none';
+  document.body.appendChild(solo);
+  const sctx = solo.getContext('2d');
+  const sizeSolo = () => { solo.width = innerWidth*DPR; solo.height = innerHeight*DPR; sctx.setTransform(DPR,0,0,DPR,0,0); };
+  sizeSolo(); addEventListener('resize', sizeSolo);
+
+  // papel: cores das faces dobradas (luz -> sombra)
+  const PAPER = ['#fbf7ef', '#ebe3d4', '#d6cbb8', '#b9ab95', '#9a8c76'];
+  function poly(c, pts, fill) {
+    c.beginPath(); c.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]);
+    c.closePath(); c.fillStyle = fill; c.fill();
+    c.strokeStyle = 'rgba(70,52,40,.38)'; c.lineWidth = .55; c.stroke();   // vinco da dobra
+  }
+  function wing(c, f, dx, light) {
+    // asa triangular com um vinco no meio; f = -1 (baixo) .. 1 (cima)
+    const tx = -9 + dx + 3*f, ty = -2 - 27*f;
+    const A = light ? PAPER[0] : PAPER[2], B = light ? PAPER[1] : PAPER[3];
+    const up = f > 0;                       // face visível muda conforme a asa sobe/desce
+    poly(c, [7+dx,-2, 0+dx,-2, tx,ty], up ? A : B);
+    poly(c, [0+dx,-2, -7+dx,-2, tx,ty], up ? B : A);
+  }
+  function drawCrane(c, x, y, s, flap, ang, dir) {
+    c.save(); c.translate(x, y); c.scale(dir * s, s); c.rotate(ang);
+    const f = Math.sin(flap), fFar = Math.sin(flap - .35);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10; c.shadowOffsetY = 6;
+    wing(c, fFar * .9, -3, false);                                   // asa de trás
+    c.shadowColor = 'transparent';
+    poly(c, [-6,1, -29,-17, -10,-1], PAPER[1]);                     // cauda
+    poly(c, [-29,-17, -10,-1, -7,3], PAPER[3]);
+    poly(c, [6,1, 27,-18, 10,-1], PAPER[0]);                        // pescoço
+    poly(c, [27,-18, 10,-1, 8,3], PAPER[2]);
+    poly(c, [27,-18, 33,-14, 25,-14.5], PAPER[1]);                  // cabeça dobrada
+    poly(c, [-10,0, 0,-6, 11,0], PAPER[1]);                         // corpo (losango)
+    poly(c, [-10,0, 11,0, 0,6], PAPER[3]);
+    wing(c, f, 0, true);                                             // asa da frente
+    c.restore();
+  }
+
+  function flySolo() {
+    if (reduce || document.hidden || running) return scheduleSolo();
+    const w = innerWidth, h = innerHeight, ltr = Math.random() < .5, dir = ltr ? 1 : -1;
+    const sx = ltr ? -140 : w + 140, ex = ltr ? w + 140 : -140;
+    const sy = h * (.15 + Math.random() * .55), ey = sy + (Math.random() - .5) * h * .4;
+    const arc = (Math.random() - .5) * h * .3;
+    const base = (w < 700 ? .85 : 1.15) + Math.random() * .35;
+    const dur = 5200 + Math.random() * 2800, t0 = performance.now();
+    // formação em V solta: líder + duas atrás
+    const flock = [
+      { ox: 0,   oy: 0,   sc: 1,   ph: 0,   bob: 0 },
+      { ox: -70, oy: -38, sc: .82, ph: 1.7, bob: 1.3 },
+      { ox: -125,oy: 30,  sc: .7,  ph: 3.1, bob: 2.6 },
+    ];
+    let flap = 0, lx = sx, ly = sy;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur), tt = (now - t0) / 1000;
+      const x = sx + (ex - sx) * k, y = sy + (ey - sy) * k + Math.sin(k * Math.PI) * arc;
+      // papel: bate as asas e plana alternadamente
+      flap += Math.sin(tt * 1.3) > .35 ? .05 : .2;
+      const ang = Math.atan2(y - ly, (x - lx) * dir) * .8;
+      sctx.clearRect(0, 0, w, h);
+      for (let i = flock.length - 1; i >= 0; i--) {
+        const b = flock[i];
+        const bx = x + b.ox * dir * base, by = y + b.oy * base + Math.sin(tt * 2 + b.bob) * 6;
+        drawCrane(sctx, bx, by, base * b.sc, flap + b.ph, ang + Math.sin(tt * 1.6 + b.bob) * .06, dir);
+      }
+      lx = x; ly = y;
+      if (k < 1) requestAnimationFrame(step);
+      else { sctx.clearRect(0, 0, w, h); scheduleSolo(); }
+    })(t0);
+  }
+  function scheduleSolo() { setTimeout(flySolo, 6000 + Math.random() * 14000); } // a cada 6–20 s
+  scheduleSolo();
+
+  document.getElementById('joinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    crowTransition(() => e.target.classList.add('sent'));
+  });
+})();
+
+/* ================= AMBIENT: falling feathers + embers + red rain ================= */
+(() => {
+  if (reduce) return;
+  const cv = document.getElementById('ambient'), ctx = cv.getContext('2d');
+  let W, H; const P = [];
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  for (let i=0;i<70;i++) P.push(mk(true));
+  function mk(init) {
+    const type = Math.random() < .25 ? 'feather' : (Math.random() < .6 ? 'ember' : 'rain');
+    return {type, x:Math.random()*W, y: init ? Math.random()*H : -20, vy: type==='rain' ? 8+Math.random()*6 : type==='ember' ? -(.3+Math.random()*.8) : .5+Math.random()*.8,
+      vx: (Math.random()-.5)*.6, r: Math.random()*6, s:.5+Math.random()*1.2, a:.2+Math.random()*.5};
+  }
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    for (let i=0;i<P.length;i++) {
+      const p = P[i];
+      p.y += p.vy; p.x += p.vx + (p.type==='feather' ? Math.sin(p.y*.015)*.8 : 0); p.r += .01;
+      if (p.y > H+30 || p.y < -40) { P[i] = mk(false); if (P[i].type==='ember') P[i].y = H+10; continue; }
+      ctx.globalAlpha = p.a;
+      if (p.type === 'rain') { ctx.strokeStyle = 'rgba(193,18,31,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-1,p.y-14*p.s); ctx.stroke(); }
+      else if (p.type === 'ember') { ctx.fillStyle = Math.random()<.5 ? '#ff2a3d' : '#ff7a30'; ctx.beginPath(); ctx.arc(p.x,p.y,1.3*p.s,0,7); ctx.fill(); }
+      else { ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.sin(p.r)*1.2); ctx.scale(p.s,p.s); ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(0,0,9,2.4,0,0,7); ctx.fill(); ctx.restore(); }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+
+<!-- ================= 3D RINNEGAN (Three.js) ================= -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="js/amaterasu-cursor.js?v=25"></script>
+<script type="module" src="js/sharingan.js?v=27"></script>
+</body>
+</html>
